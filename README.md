@@ -18,6 +18,8 @@ en mémoire dans le navigateur. Dans Telegram, la commande est transmise au bot
 via `WebApp.sendData`; hors de Telegram, le bouton de commande ouvre le support
 avec un récapitulatif.
 
+L'image d'arrière-plan est `assets/cali16-background.jpg`.
+
 Avant publication, vérifiez les règles applicables à la vente de CBD, les
 mentions et informations produit requises ainsi que les modalités de commande
 et de livraison.
