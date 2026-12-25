@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d0c">
+  <title>CALI 16 — Boutique CBD</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    window.tailwind = window.tailwind || {};
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "sans-serif"] }, colors: { neon: "#22eb1e", "neon-dark": "#132e12", base: "#0b0d0c", surface: "#161918", "surface-light": "#242826" } } } };
+  </script>
+  <style>
+    body { background:#050605; color:white; font-family:Inter,sans-serif; -webkit-tap-highlight-color:transparent }
+    .hidden { display:none !important }
+    .no-scrollbar::-webkit-scrollbar { display:none } .no-scrollbar { scrollbar-width:none }
+    .nav-active { background:linear-gradient(180deg,rgba(34,235,30,.25),transparent); box-shadow:inset 0 2px #22eb1e }
+    .faq-content { max-height:0; overflow:hidden; opacity:0; transition:max-height .25s,opacity .2s }
+    .faq-item.open .faq-content { max-height:180px; opacity:1 }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center sm:py-4">
+  <div class="relative w-full max-w-md min-h-screen sm:min-h-[844px] sm:h-[844px] bg-base sm:rounded-[38px] sm:border sm:border-white/10 overflow-hidden flex flex-col">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(34,235,30,.15),transparent_42%),radial-gradient(circle_at_85%_45%,rgba(16,185,129,.1),transparent_40%)]"></div>
+    <main id="main" class="relative z-10 flex-1 overflow-y-auto no-scrollbar pb-28">
+      <section id="view-home">
+        <header class="px-4 pt-5 pb-4 text-center border-b border-white/5 bg-gradient-to-b from-[#132112]/90 to-transparent">
+          <div class="flex justify-between">
+            <button onclick="closeApp()" class="px-3 py-1.5 rounded-full bg-black/40 border border-white/10 text-xs font-bold">Fermer</button>
+            <button onclick="switchTab('contact')" class="w-8 h-8 rounded-full bg-black/40 border border-white/10">•••</button>
+          </div>
+          <h1 id="brand" class="mt-4 text-4xl font-black italic tracking-tight text-amber-300">CALI 16</h1>
+          <p class="text-[10px] font-extrabold tracking-[.28em] text-neon">STREET VIBES</p>
+        </header>
+        <div class="overflow-hidden border-y border-white/10 bg-black/40 py-2 text-center text-[10px] font-bold tracking-widest text-white/80">SERVICE DE QUALITÉ • CBD • LIVRAISON DISCRÈTE</div>
+        <div class="px-4 pt-4">
+          <p class="mb-3 text-sm text-gray-300">Bienvenue, <strong id="greeting" class="text-white">Client</strong></p>
+          <input id="search" class="w-full h-11 px-4 rounded-2xl bg-surface border border-white/10 text-sm outline-none focus:border-neon/60" placeholder="Rechercher un produit..." aria-label="Rechercher un produit">
+          <div id="categories" class="flex gap-2 overflow-x-auto no-scrollbar mt-4 pb-1"></div>
+          <div class="flex justify-between items-baseline mt-4 mb-3">
+            <h2 id="category-title" class="text-xl font-extrabold">Tout</h2><span id="product-count" class="text-xs text-gray-400"></span>
+          </div>
+          <div id="products" class="grid grid-cols-2 gap-3 pb-5"></div>
+        </div>
+      </section>
+
+      <section id="view-detail" class="hidden">
+        <div class="h-64 rounded-b-[32px] bg-gradient-to-br from-[#162915] to-[#060807] flex flex-col items-center justify-center relative">
+          <button onclick="switchTab('home')" class="absolute top-4 left-4 px-3 py-2 rounded-full bg-black/50 text-sm">← Retour</button>
+          <div id="detail-emoji" class="text-7xl">🌿</div><span id="detail-badge" class="mt-2 px-3 py-1 rounded-full bg-black/50 border border-neon/30 text-xs text-neon"></span>
+        </div>
+        <div class="px-4 mt-5">
+          <p id="detail-category" class="text-xs font-bold uppercase text-gray-400"></p>
+          <h1 id="detail-title" class="mt-1 text-3xl font-black uppercase"></h1>
+          <p id="detail-price" class="mt-1 text-3xl font-black text-neon"></p>
+          <div class="mt-5 bg-surface border border-white/10 rounded-3xl p-4">
+            <h2 class="font-bold mb-3">Format</h2><div id="formats" class="grid grid-cols-3 gap-2"></div>
+            <div class="my-4 h-px bg-white/10"></div>
+            <div class="flex justify-between items-center"><span class="font-bold">Quantité</span>
+              <div class="flex items-center gap-3"><button onclick="changeDetailQty(-1)" class="w-9 h-8 rounded-lg bg-surface-light">−</button><span id="detail-qty">1</span><button onclick="changeDetailQty(1)" class="w-9 h-8 rounded-lg bg-surface-light">+</button></div>
+            </div>
+          </div>
+          <h2 class="mt-5 text-xs font-extrabold uppercase tracking-widest text-gray-400">Description</h2>
+          <p id="detail-description" class="mt-2 pb-28 text-sm text-gray-300 leading-relaxed"></p>
+        </div>
+      </section>
+
+      <section id="view-infos" class="hidden px-4 pt-5">
+        <h1 class="text-2xl font-black">Infos livraison</h1>
+        <div class="mt-4 rounded-3xl bg-surface border border-white/10 p-5">
+          <h2 class="text-lg font-extrabold">Livraison</h2><p id="delivery-min" class="mt-2 text-sm text-neon"></p>
+          <div id="delivery-slots" class="grid grid-cols-3 gap-2 mt-4 text-center"></div>
+          <p id="delivery-zone" class="mt-4 text-sm text-gray-300"></p>
+          <p class="mt-3 text-sm text-gray-400">La disponibilité et les modalités de livraison sont confirmées lors de la validation de la commande.</p>
+        </div>
+        <div class="mt-4 rounded-3xl bg-surface border border-white/10 p-5">
+          <h2 class="text-lg font-extrabold">Meetup</h2><p id="meetup-info" class="mt-2 text-neon"></p>
+        </div>
+      </section>
+
+      <section id="view-cart" class="hidden px-4 pt-5">
+        <div class="flex justify-between items-center"><div><h1 class="text-2xl font-black">Mon panier</h1><p id="cart-count" class="text-xs text-gray-400"></p></div><button id="clear-cart" onclick="clearCart()" class="hidden text-xs text-gray-400">Vider</button></div>
+        <div id="cart-items" class="mt-4 space-y-3"></div>
+        <div id="cart-empty" class="mt-4 p-7 text-center rounded-3xl bg-surface border border-white/10">
+          <p class="font-bold">Votre panier est vide</p><p class="text-xs text-gray-400 mt-1">Ajoutez des produits depuis le catalogue.</p>
+          <button onclick="switchTab('home')" class="mt-4 px-5 py-2.5 rounded-xl bg-neon text-black font-extrabold">Voir le catalogue</button>
+        </div>
+        <div id="cart-summary" class="hidden mt-4 p-4 rounded-3xl bg-surface border border-white/10">
+          <div class="flex justify-between"><span>Sous-total</span><strong id="cart-total"></strong></div>
+          <button onclick="checkout()" class="w-full mt-4 h-14 rounded-2xl bg-neon text-black font-black">PASSER COMMANDE</button>
+        </div>
+      </section>
+
+      <section id="view-reviews" class="hidden px-4 pt-5">
+        <h1 class="text-2xl font-black mb-4">Avis Clients</h1>
+        <div class="p-5 text-center rounded-3xl bg-surface border border-white/10"><strong class="text-4xl">4.9 <span class="text-xl text-gray-400">/ 5</span></strong><p class="text-amber-400 my-2">★★★★★</p><p class="text-xs text-gray-400">Avis clients</p></div>
+        <div class="mt-4 space-y-3" id="reviews"></div>
+      </section>
+
+      <section id="view-contact" class="hidden px-4 pt-5">
+        <h1 class="text-2xl font-black">Contact & Infos</h1>
+        <p class="mt-4 text-sm text-gray-400">Pour toute question sur les produits, la disponibilité ou votre commande, contactez le support.</p>
+        <a id="support-link" href="#" class="mt-4 h-14 rounded-2xl bg-neon text-black font-black flex items-center justify-center"></a>
+        <h2 class="mt-6 mb-2 text-lg font-extrabold">Questions fréquentes</h2><div id="faq" class="border-y border-white/10"></div>
+      </section>
+
+      <section id="view-profile" class="hidden px-4 pt-5">
+        <h1 class="text-2xl font-black mb-4">Mon Profil</h1>
+        <div class="p-4 rounded-3xl bg-surface border border-white/10"><h2 id="profile-name" class="font-bold"></h2><p id="profile-handle" class="mt-1 text-xs text-gray-400"></p></div>
+        <button onclick="switchTab('infos')" class="w-full mt-4 p-4 text-left rounded-2xl bg-surface">Zones & horaires de livraison →</button>
+        <button onclick="switchTab('contact')" class="w-full mt-2 p-4 text-left rounded-2xl bg-surface">Contacter le support →</button>
+      </section>
+    </main>
+
+    <div id="detail-bar" class="hidden absolute bottom-0 inset-x-0 z-20 p-3 bg-gradient-to-t from-base to-transparent">
+      <div class="flex gap-2 p-2 rounded-3xl bg-[#121513]/95 border border-white/10">
+        <button onclick="addToCart()" class="flex-1 h-14 px-4 rounded-2xl bg-neon text-black font-black flex justify-between items-center"><span>Ajouter au panier</span><span id="detail-total"></span></button>
+        <button onclick="switchTab('cart')" aria-label="Ouvrir le panier" class="relative w-14 rounded-2xl bg-surface-light">🛒<span class="cart-badge hidden absolute -top-1 -right-1 rounded-full bg-neon text-black px-1 text-xs"></span></button>
+      </div>
+    </div>
+    <nav id="nav" class="absolute bottom-3 inset-x-3 z-20 h-[66px] rounded-[26px] bg-[#141716]/95 border border-white/10 grid grid-cols-6 overflow-hidden">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-btn nav-active flex flex-col items-center justify-center text-neon text-[10px] font-bold">⌂<span>Accueil</span></button>
+      <button data-tab="infos" onclick="switchTab('infos')" class="nav-btn flex flex-col items-center justify-center text-gray-400 text-[10px] font-bold">ⓘ<span>Infos</span></button>
+      <button data-tab="cart" onclick="switchTab('cart')" class="nav-btn relative flex flex-col items-center justify-center text-gray-400 text-[10px] font-bold">🛒<span class="cart-badge hidden absolute top-1 right-4 rounded-full bg-neon text-black px-1 text-[9px]"></span><span>Panier</span></button>
+      <button data-tab="reviews" onclick="switchTab('reviews')" class="nav-btn flex flex-col items-center justify-center text-gray-400 text-[10px] font-bold">★<span>Avis</span></button>
+      <button data-tab="contact" onclick="switchTab('contact')" class="nav-btn flex flex-col items-center justify-center text-gray-400 text-[10px] font-bold">✉<span>Contact</span></button>
+      <button data-tab="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center justify-center text-gray-400 text-[10px] font-bold">●<span>Profil</span></button>
+    </nav>
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-30 px-4 py-2.5 rounded-full bg-[#132e12] border border-neon text-xs font-bold whitespace-nowrap"></div>
+  </div>
+  <script>
+    const CONFIG = {
+      support: "@cali16_support",
+      delivery: { minimum: "150€", zone: "16 • Angoulême & alentours", slots: [["TOURNÉE 1", "14h00"], ["TOURNÉE 2", "17h00"], ["TOURNÉE 3", "20h00"]] },
+      meetup: { minimum: "500€", hours: "14h - 22h" },
+      categories: ["Tout", "DRY SIFT USA", "FULL MELT", "CALI MOUSSE", "HAZE"],
+      products: [
+        { id:"p1", title:"DRY SIFT USA", category:"DRY SIFT USA", badge:"Sélection Premium", emoji:"🥇", description:"Qualité sélectionnée avec soin. Informations détaillées sur la composition et la conformité disponibles auprès du support.", formats:[["10",90],["25g",170],["50g",280],["100g",550],["200g",1100],["500g",2400]] },
+        { id:"p2", title:"CALI MOUSSE", category:"CALI MOUSSE", badge:"Top Vente", emoji:"🧀", description:"Produit sélectionné. Consultez la fiche produit et les informations de conformité avant commande.", formats:[["10",100],["25g",190],["50g",320],["100g",600],["200g",1150],["500g",2500]] },
+        { id:"p3", title:"FULL MELT", category:"FULL MELT", badge:"Édition Limitée", emoji:"🍯", description:"Édition limitée. Les informations et documents de conformité sont disponibles auprès du support.", formats:[["10",110],["25g",210],["50g",360],["100g",680],["200g",1300],["500g",2800]] },
+        { id:"p4", title:"HAZE NL", category:"HAZE", badge:"Nouveauté", emoji:"🌷", description:"Produit sélectionné. Contactez le support pour les informations de composition, conformité et disponibilité.", formats:[["10",85],["25g",160],["50g",260],["100g",500],["200g",950],["500g",2200]] }
+      ],
+      reviews: [{name:"Lucas_16",text:"Service sérieux et livraison rapide."},{name:"Momo_L",text:"Produit conforme et équipe réactive."},{name:"Rayan",text:"Bonne expérience, merci."}],
+      faq: [
+        ["Comment recevoir ma commande ?","Ajoutez vos articles au panier puis contactez le support pour confirmer la disponibilité et les modalités."],
+        ["Quels moyens de paiement sont acceptés ?","Les modalités sont confirmées directement avec le support."],
+        ["Comment se passe un meetup ?","Les meetups sont proposés sur rendez-vous, sous réserve de disponibilité."],
+        ["Comment contacter le support ?","Utilisez le bouton de contact pour nous écrire sur Telegram."]
+      ]
+    };
+    const tg = window.Telegram?.WebApp;
+    let user = tg?.initDataUnsafe?.user;
+    let userName = user?.first_name || "Client";
+    let category = "Tout", query = "", product = CONFIG.products[0], formatIndex = 0, quantity = 1, cart = [];
+    const euro = n => `${Number(n).toFixed(2)}€`;
+    function toast(message) { const el=document.getElementById("toast"); el.textContent=message; el.classList.remove("hidden"); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.add("hidden"),2200); }
+    function closeApp() { if (tg?.close) tg.close(); else toast("Fermeture disponible dans Telegram"); }
+    function switchTab(tab) {
+      document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden",s.id!==`view-${tab}`));
+      const detail=tab==="detail";
+      document.getElementById("nav").classList.toggle("hidden",detail);
+      document.getElementById("detail-bar").classList.toggle("hidden",!detail);
+      document.querySelectorAll(".nav-btn").forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle("nav-active",on);b.classList.toggle("text-neon",on);b.classList.toggle("text-gray-400",!on);});
+      document.getElementById("main").scrollTop=0;
+      if(tab==="cart") renderCart();
+    }
+    function renderCategories() {
+      document.getElementById("categories").replaceChildren(...CONFIG.categories.map(c=>{
+        const b=document.createElement("button"); b.textContent=c; b.className=`px-3.5 py-1.5 rounded-full whitespace-nowrap text-xs font-bold ${category===c?"bg-neon text-black":"bg-surface border border-white/10 text-gray-300"}`;
+        b.onclick=()=>{category=c;document.getElementById("category-title").textContent=c;renderCategories();renderProducts();}; return b;
+      }));
+    }
+    function renderProducts() {
+      const matches=CONFIG.products.filter(p=>(category==="Tout"||p.category===category)&&p.title.toLowerCase().includes(query.toLowerCase()));
+      document.getElementById("product-count").textContent=`${matches.length} produit${matches.length===1?"":"s"}`;
+      const host=document.getElementById("products"); host.replaceChildren();
+      if(!matches.length){host.innerHTML='<p class="col-span-2 text-center text-sm text-gray-400 py-8">Aucun produit trouvé.</p>';return;}
+      matches.forEach(p=>{const card=document.createElement("button");card.className="text-left bg-surface/90 border border-neon/25 rounded-2xl overflow-hidden";
+        card.innerHTML=`<div class="h-36 bg-gradient-to-br from-[#142a16] to-[#080a09] flex items-center justify-center text-5xl">${p.emoji}</div><div class="p-3"><h3 class="text-sm font-extrabold uppercase">${p.title}</h3><p class="mt-2 text-[11px] text-gray-400">À partir de <strong class="text-neon text-base">${p.formats[0][1]}€</strong></p></div>`;
+        card.onclick=()=>openProduct(p);host.append(card);
+      });
+    }
+    function openProduct(p) {
+      product=p;formatIndex=0;quantity=1;
+      document.getElementById("detail-emoji").textContent=p.emoji;document.getElementById("detail-badge").textContent=p.badge;
+      document.getElementById("detail-category").textContent=p.category;document.getElementById("detail-title").textContent=p.title;
+      document.getElementById("detail-description").textContent=p.description;renderFormats();updateDetail();switchTab("detail");
+    }
+    function renderFormats() {
+      document.getElementById("formats").replaceChildren(...product.formats.map(([label,price],i)=>{
+        const b=document.createElement("button");b.className=`p-2 rounded-xl border text-left ${i===formatIndex?"bg-neon-dark border-neon":"bg-surface-light border-transparent"}`;
+        b.innerHTML=`<span class="block text-sm font-bold">${label}</span><span class="text-[11px] text-gray-300">${euro(price)}</span>`;
+        b.onclick=()=>{formatIndex=i;renderFormats();updateDetail();};return b;
+      }));
+    }
+    function updateDetail() {
+      const price=product.formats[formatIndex][1];document.getElementById("detail-price").textContent=euro(price);
+      document.getElementById("detail-qty").textContent=quantity;document.getElementById("detail-total").textContent=euro(price*quantity);
+    }
+    function changeDetailQty(delta){quantity=Math.max(1,quantity+delta);updateDetail();}
+    function addToCart() {
+      const [format,unitPrice]=product.formats[formatIndex], existing=cart.find(i=>i.id===product.id&&i.format===format);
+      if(existing)existing.qty+=quantity;else cart.push({id:product.id,title:product.title,emoji:product.emoji,format,unitPrice,qty:quantity});
+      updateBadges();toast(`Ajouté : ${quantity} × ${product.title}`);
+    }
+    function updateBadges(){const count=cart.reduce((n,i)=>n+i.qty,0);document.querySelectorAll(".cart-badge").forEach(b=>{b.textContent=count;b.classList.toggle("hidden",count===0);});}
+    function renderCart() {
+      const items=document.getElementById("cart-items"),empty=document.getElementById("cart-empty"),summary=document.getElementById("cart-summary");
+      const count=cart.reduce((n,i)=>n+i.qty,0);document.getElementById("cart-count").textContent=`${count} article${count===1?"":"s"}`;
+      document.getElementById("clear-cart").classList.toggle("hidden",!cart.length);empty.classList.toggle("hidden",!!cart.length);summary.classList.toggle("hidden",!cart.length);items.replaceChildren();
+      cart.forEach((item,index)=>{const row=document.createElement("div");row.className="p-3 flex gap-3 rounded-2xl bg-surface border border-white/10";
+        row.innerHTML=`<div class="w-12 h-12 rounded-xl bg-surface-light flex items-center justify-center text-2xl">${item.emoji}</div><div class="flex-1"><strong class="text-sm">${item.title}</strong><p class="text-xs text-gray-400">Format ${item.format} • ${euro(item.unitPrice)}</p><div class="mt-2 flex gap-3 items-center"><button aria-label="Diminuer quantité">−</button><span>${item.qty}</span><button aria-label="Augmenter quantité">+</button></div></div><strong class="text-neon">${euro(item.unitPrice*item.qty)}</strong>`;
+        const buttons=row.querySelectorAll("button");buttons[0].onclick=()=>changeCartQty(index,-1);buttons[1].onclick=()=>changeCartQty(index,1);items.append(row);
+      });
+      document.getElementById("cart-total").textContent=euro(cart.reduce((n,i)=>n+i.unitPrice*i.qty,0));
+    }
+    function changeCartQty(index,delta){cart[index].qty+=delta;if(cart[index].qty<=0)cart.splice(index,1);updateBadges();renderCart();}
+    function clearCart(){cart=[];updateBadges();renderCart();toast("Panier vidé");}
+    function checkout() {
+      if(!cart.length)return;
+      const total=cart.reduce((n,i)=>n+i.unitPrice*i.qty,0);
+      const lines=cart.map(i=>`- ${i.qty} × ${i.title} (${i.format}) : ${euro(i.unitPrice*i.qty)}`).join("\n");
+      const payload=`Nouvelle commande (${userName})\n${lines}\nTotal : ${euro(total)}`;
+      if(tg?.sendData){tg.sendData(payload);toast("Commande transmise à Telegram");}
+      else {const url=`https://t.me/${CONFIG.support.slice(1)}?text=${encodeURIComponent(payload)}`;window.open(url,"_blank","noopener");}
+    }
+    function init() {
+      if(tg){tg.ready();tg.expand();}
+      document.getElementById("greeting").textContent=userName;document.getElementById("profile-name").textContent=userName;
+      document.getElementById("profile-handle").textContent=user?.username?`@${user.username}`:"Membre Mini App";
+      document.getElementById("delivery-min").textContent=`Minimum ${CONFIG.delivery.minimum}`;
+      document.getElementById("delivery-zone").textContent=CONFIG.delivery.zone;
+      document.getElementById("meetup-info").textContent=`Minimum ${CONFIG.meetup.minimum} • ${CONFIG.meetup.hours}`;
+      document.getElementById("delivery-slots").innerHTML=CONFIG.delivery.slots.map(([label,time])=>`<div class="py-2 rounded-xl bg-surface-light"><div class="text-[10px] text-gray-400">${label}</div><strong>${time}</strong></div>`).join("");
+      document.getElementById("support-link").textContent=CONFIG.support;
+      document.getElementById("support-link").href=`https://t.me/${CONFIG.support.slice(1)}`;
+      document.getElementById("reviews").innerHTML=CONFIG.reviews.map(r=>`<div class="p-4 rounded-2xl bg-surface border border-white/10"><div class="flex justify-between"><strong>${r.name}</strong><span class="text-amber-400">★★★★★</span></div><p class="mt-1 text-xs text-gray-300">${r.text}</p></div>`).join("");
+      document.getElementById("faq").innerHTML=CONFIG.faq.map(([q,a],i)=>`<div class="faq-item ${i===CONFIG.faq.length-1?"open":""} border-b border-white/10"><button class="w-full py-3 text-left font-bold text-sm" onclick="this.parentElement.classList.toggle('open')">${q} <span class="float-right">⌄</span></button><div class="faq-content pb-3 text-xs text-gray-300">${a}</div></div>`).join("");
+      document.getElementById("search").addEventListener("input",e=>{query=e.target.value;renderProducts();});
+      renderCategories();renderProducts();updateBadges();
+    }
+    init();
+  </script>
+</body>
+</html>
