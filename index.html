@@ -51,7 +51,8 @@
       <section id="view-detail" class="hidden">
         <div class="h-64 rounded-b-[32px] bg-gradient-to-br from-[#162915] to-[#060807] flex flex-col items-center justify-center relative">
           <button onclick="switchTab('home')" class="absolute top-4 left-4 px-3 py-2 rounded-full bg-black/50 text-sm">← Retour</button>
-          <div id="detail-emoji" class="text-7xl">🌿</div><span id="detail-badge" class="mt-2 px-3 py-1 rounded-full bg-black/50 border border-neon/30 text-xs text-neon"></span>
+          <img id="detail-image" class="absolute inset-0 hidden h-full w-full object-cover" alt="">
+          <div id="detail-emoji" class="text-7xl">🌿</div><span id="detail-badge" class="z-10 mt-2 px-3 py-1 rounded-full bg-black/50 border border-neon/30 text-xs text-neon"></span>
         </div>
         <div class="px-4 mt-5">
           <p id="detail-category" class="text-xs font-bold uppercase text-gray-400"></p>
@@ -139,7 +140,7 @@
       meetup: { minimum: "500€", hours: "14h - 22h" },
       categories: ["Tout", "MOUSSEUX", "FROZEN", "WEED", "CRISTAL"],
       products: [
-        { id:"p1", title:"MOUSSEUX", category:"MOUSSEUX", badge:"Sélection Premium", emoji:"🫧", description:"Qualité sélectionnée avec soin. Informations détaillées sur la composition et la conformité disponibles auprès du support.", formats:[["3g",20],["8g",50],["13g",80]] },
+        { id:"p1", title:"MOUSSEUX", category:"MOUSSEUX", badge:"Sélection Premium", emoji:"🫧", image:"images/mousseux.webp", description:"Qualité sélectionnée avec soin. Informations détaillées sur la composition et la conformité disponibles auprès du support.", formats:[["3g",20],["8g",50],["13g",80]] },
         { id:"p2", title:"FROZEN", category:"FROZEN", badge:"Top Vente", emoji:"❄️", description:"Produit sélectionné. Consultez la fiche produit et les informations de conformité avant commande.", formats:[["2g",10],["5g",50],["10g",100]] },
         { id:"p3", title:"WEED", category:"WEED", badge:"Édition Limitée", emoji:"🍃", description:"Édition limitée. Les informations et documents de conformité sont disponibles auprès du support.", formats:[["2,5g",20],["6g",50],["12,5g",100]] },
         { id:"p4", title:"CRISTAL", category:"CRISTAL", badge:"Nouveauté", emoji:"💎", description:"Produit sélectionné. Contactez le support pour les informations de composition, conformité et disponibilité.", formats:[["0,5g",30],["1g",60],["5g",250]] }
@@ -180,13 +181,16 @@
       const host=document.getElementById("products"); host.replaceChildren();
       if(!matches.length){host.innerHTML='<p class="col-span-2 text-center text-sm text-gray-400 py-8">Aucun produit trouvé.</p>';return;}
       matches.forEach(p=>{const card=document.createElement("button");card.className="text-left bg-surface/90 border border-neon/25 rounded-2xl overflow-hidden";
-        card.innerHTML=`<div class="h-36 bg-gradient-to-br from-[#142a16] to-[#080a09] flex items-center justify-center text-5xl">${p.emoji}</div><div class="p-3"><h3 class="text-sm font-extrabold uppercase">${p.title}</h3><p class="mt-2 text-[11px] text-gray-400">À partir de <strong class="text-neon text-base">${p.formats[0][1]}€</strong></p></div>`;
+        card.innerHTML=`<div class="h-36 bg-gradient-to-br from-[#142a16] to-[#080a09] flex items-center justify-center text-5xl">${p.image?`<img src="${p.image}" alt="" loading="lazy" class="h-full w-full object-cover">`:p.emoji}</div><div class="p-3"><h3 class="text-sm font-extrabold uppercase">${p.title}</h3><p class="mt-2 text-[11px] text-gray-400">À partir de <strong class="text-neon text-base">${p.formats[0][1]}€</strong></p></div>`;
         card.onclick=()=>openProduct(p);host.append(card);
       });
     }
     function openProduct(p) {
       product=p;formatIndex=0;quantity=1;
-      document.getElementById("detail-emoji").textContent=p.emoji;document.getElementById("detail-badge").textContent=p.badge;
+      const detailImage=document.getElementById("detail-image");
+      detailImage.classList.toggle("hidden",!p.image);detailImage.alt=p.image?`Photo de ${p.title}`:"";
+      if(p.image)detailImage.src=p.image;else detailImage.removeAttribute("src");
+      document.getElementById("detail-emoji").textContent=p.emoji;document.getElementById("detail-emoji").classList.toggle("hidden",Boolean(p.image));document.getElementById("detail-badge").textContent=p.badge;
       document.getElementById("detail-category").textContent=p.category;document.getElementById("detail-title").textContent=p.title;
       document.getElementById("detail-description").textContent=p.description;renderFormats();updateDetail();switchTab("detail");
     }
